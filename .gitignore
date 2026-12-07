@@ -1,0 +1,6 @@
+data/
+results/
+output/
+tools/rtklib/
+__pycache__/
+*.pyc

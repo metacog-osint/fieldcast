@@ -1,0 +1,56 @@
+name: build
+# Every hour, on every push to main, and by hand: the offline tests, the NANU cache from the Actions cache, both
+# lanes collected live, then output/ published to GitHub Pages. A lane that fails keeps its last good copy, which
+# needs the last published lanes.json, so that is fetched from the live site first.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Tests (offline, saved replies)
+        run: python -m unittest discover -s lanes/tests
+      - name: NANU cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data/nanu
+          key: nanu-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nanu-
+      - name: Last published lanes.json (for a lane's last good copy)
+        run: |
+          mkdir -p output
+          curl -sf https://metacog-osint.github.io/fieldcast/lanes.json -o output/lanes.json \
+            || { rm -f output/lanes.json; echo "::warning::no published lanes.json; a failed lane has no last good copy"; }
+      - name: Collect and build
+        run: python lanes/build.py
+      - name: Save the NANU cache
+        uses: actions/cache/save@v4
+        with:
+          path: data/nanu
+          key: nanu-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: output }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,17 @@
+FieldCast: Copyright © 2026 The Intelligence Company.
+The code is licensed under the GNU Affero General Public License v3.0 (LICENSE).
+
+Shared files in this repository keep their own licence:
+
+- lanes/static/tic-time.js, lanes/static/tic-time.css
+  The Intelligence Company's shared time display, MIT.
+  Canonical copies: site/shared/ in github.com/metacog-osint/theintelligence-company.
+
+Data keeps its sources' terms:
+
+- GPS NANUs: issued by the US Coast Guard Navigation Center, read from CelesTrak's NANU archive.
+- D-RAP: NOAA Space Weather Prediction Center, a US Government work.
+- GNSS observation files used by spike/: NOAA's CORS network.
+
+Neither data/ nor results/ is in this repository. spike/ calls RTKLIB's rnx2rtkp (BSD 2-clause), which is not
+included: put the binary in tools/rtklib/ to run the RTK scripts.

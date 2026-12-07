@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>CelesTrak: GPS NANU Messages 2026</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/web/bootstrap4/css/bootstrap.min.css">
+<script src="/web/jquery/jquery-3.7.1.min.js"></script>
+<script src="/web/popper/umd/popper.min.js"></script>
+<!-- <script src="https://unpkg.com/@popperjs/core@2"></script> -->
+<script src="/web/bootstrap4/js/bootstrap.min.js"></script>
+
+<link rel="stylesheet" type="text/css" href="/new-site.css">
+
+</head>
+
+<body>
+
+<div class=container>
+
+<nav class="navbar navbar-expand-lg lightBG navbar-light">
+	<a class="navbar-brand" href="https://celestrak.org/">CelesTrak<sup>&reg;</sup>
+  <img src="/images/CT-icon-256-t.png" alt="CelesTrak" style="width: 64px;"></a>
+	<!-- Toggler/collapsibe Button -->
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+	<!-- Navbar links -->
+	<div class="collapse navbar-collapse" id="collapsibleNavbar">
+  <ul class=navbar-nav>
+  	<li class=nav-item dropdown>
+			<a class="nav-link dropdown-toggle" href="#" id="navbardrop" data-toggle="dropdown">Orbital Data</a>
+      <div class="dropdown-menu lightBG mediumSize">
+        <a class="dropdown-item" href="/NORAD/elements/">Current Data (GP)</a>
+        <a class="dropdown-item" href="/NORAD/documentation/gp-data-formats.php">A New Way to Obtain GP Data</a>
+        <a class="dropdown-item" href="/NORAD/elements/gp-statistics.php">GPE Statistics</a>
+        <a class="dropdown-item" href="/NORAD/archives/request.php">Special Data Request (GP)</a>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="/NORAD/elements/supplemental/">Supplemental Data (SupGP)</a>
+        <a class="dropdown-item" href="/NORAD/documentation/sup-gp-queries.php">How to Perform SupGP Queries</a>
+        <a class="dropdown-item" href="/NORAD/elements/supplemental/table-rms.php?UNIQUE&WORSE-THAN=25">SupGP vs. GP Comparisons</a>
+        <a class="dropdown-item" href="/NORAD/elements/supplemental/supgp-statistics.php">SupGP Statistics</a>
+        <a class="dropdown-item" href="/NORAD/archives/sup-request.php">Special Data Request (SupGP)</a>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="/NORAD/documentation/">Documentation</a>
+      </div>
+  	</li>
+  	<li class=nav-item dropdown>
+			<a class="nav-link dropdown-toggle" href="#" id="navbardrop" data-toggle="dropdown">Satellite Catalog</a>
+      <div class="dropdown-menu lightBG mediumSize">
+        <a class="dropdown-item" href="/satcat/">SATCAT</a>
+        <a class="dropdown-item" href="/satcat/search.php">Search the SATCAT</a>
+        <a class="dropdown-item" href="/satcat/satcat-format.php">SATCAT Documentation</a>
+        <a class="dropdown-item" href="/satcat/boxscore.php">SATCAT Boxscore</a>
+        <a class="dropdown-item" href="/satcat/launch-boxscore.php">Launch Boxscore</a>
+        <a class="dropdown-item" href="/satcat/launchsites.php">Maps of Launch Sites</a>
+      </div>
+  	</li>
+
+  	<li class=nav-item dropdown>
+			<a class="nav-link dropdown-toggle" href="#" id="navbardrop" data-toggle="dropdown">SOCRATES</a>
+      <div class="dropdown-menu lightBG mediumSize">
+        <a class="dropdown-item" href="/SOCRATES/">SOCRATES Plus</a>
+        <a class="dropdown-item" href="/SOCRATES/search.php">Search SOCRATES Plus</a>
+        <a class="dropdown-item" href="/SOCRATES/socrates-format.php">SOCRATES Plus Format Documentation</a>
+      </div>
+  	</li>
+<!--
+    <li class="nav-item">
+      <a class="nav-link" href="https://celestrak.org/SOCRATES/">SOCRATES</a>
+    </li>
+-->
+  	<li class=nav-item dropdown>
+			<a class="nav-link dropdown-toggle" href="#" id="navbardrop" data-toggle="dropdown">Space Data</a>
+      <div class="dropdown-menu lightBG mediumSize">
+        <a class="dropdown-item" href="/GPS/">GPS Status, Almanacs, NANUs</a>
+        <a class="dropdown-item" href="/SpaceData/">Earth Orientation Parameters</a>
+        <a class="dropdown-item" href="/SpaceData/">Space Weather Data</a>
+      </div>
+  	<li class=nav-item dropdown>
+			<a class="nav-link dropdown-toggle" href="#" id="navbardrop" data-toggle="dropdown">Library</a>
+      <div class="dropdown-menu lightBG mediumSize">
+        <a class="dropdown-item" href="/columns/"><i>Satellite Times</i> Columns</a>
+        <a class="dropdown-item" href="/publications/">T.S. Kelso's Publications</a>
+        <a class="dropdown-item" href="/software/">Software Repository</a>
+        <a class="dropdown-item" href="/software/tutorials/"><b>NEW: Software Tutorials</b></a>
+      </div>
+  	</li>
+  </ul>
+	</div>
+  <div style="display: flex; justify-content: center; align-items: center;">
+    <a target=donate href="https://giving.gofundme.com/campaign/750670/donate/" title="Help us fund CelesTrak operations and future development!" alt="Please donate!"><img border=0 src="/images/donate-small.gif"></a>
+  </div>
+</nav>
+<br>
+
+<h1 class=center>GPS NANU Messages 2026</h1>
+
+<p class=center><A HREF="/GPS/NANU/description.php">NANU Types and Templates</A></P>
+
+<table class="center outline striped" cellpadding=3 width=100% style="max-width: 800px;">
+<tr class=header><th width=100>NANU Number</th><th>Subject</th><th width=100>Type</th></tr>
+<tr align=center><td>2026001</td><td><a href="/GPS/NANU/2026/nanu.2026001.txt">GENERAL MESSAGE TO ALL GPS USERS</a></td><td>GENERAL</td></tr>
+<tr align=center><td>2026002</td><td><a href="/GPS/NANU/2026/nanu.2026002.txt">SVN67 (PRN06) UNUSABLE JDAY 002/1518 - UNTIL FURTHER NOTICE</a></td><td>UNUSUFN</td></tr>
+<tr align=center><td>2026003</td><td><a href="/GPS/NANU/2026/nanu.2026003.txt">SVN67 (PRN06) FORECAST OUTAGE CANCELED</a></td><td>FCSTCANC</td></tr>
+<tr align=center><td>2026004</td><td><a href="/GPS/NANU/2026/nanu.2026004.txt">SVN67 (PRN06) UNUSABLE JDAY 002/1518 - JDAY 002/2210</a></td><td>UNUSABLE</td></tr>
+<tr align=center><td>2026005</td><td><a href="/GPS/NANU/2026/nanu.2026005.txt">SVN51 (PRN20) FORECAST OUTAGE JDAY 008/1600 - UNTIL FURTHER NOTICE</a></td><td>FCSTUUFN</td></tr>
+<tr align=center><td>2026006</td><td><a href="/GPS/NANU/2026/nanu.2026006.txt">SVN51 (PRN20) DECOMMISSIONING JDAY 008/2200</a></td><td>DECOM</td></tr>
+<tr align=center><td>2026007</td><td><a href="/GPS/NANU/2026/nanu.2026007.txt">SVN80 (PRN01) UNUSABLE JDAY 013/0827 - UNTIL FURTHER NOTICE</a></td><td>UNUSUFN</td></tr>
+<tr align=center><td>2026008</td><td><a href="/GPS/NANU/2026/nanu.2026008.txt">SVN80 (PRN01) UNUSABLE JDAY 013/0827 - JDAY 013/1750</a></td><td>UNUSABLE</td></tr>
+<tr align=center><td>2026009</td><td><a href="/GPS/NANU/2026/nanu.2026009.txt">SVN78 (PRN11) FORECAST OUTAGE JDAY 023/0615 - JDAY 023/1815</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026010</td><td><a href="/GPS/NANU/2026/nanu.2026010.txt">SVN78 (PRN11) FORECAST OUTAGE SUMMARY JDAY 023/0625 - JDAY 023/1249</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026011</td><td><a href="/GPS/NANU/2026/nanu.2026011.txt">SVN58 (PRN12) FORECAST OUTAGE JDAY 029/1045 - JDAY 029/2245</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026012</td><td><a href="/GPS/NANU/2026/nanu.2026012.txt">SVN70 (PRN32) UNUSABLE JDAY 028/1307 - UNTIL FURTHER NOTICE</a></td><td>UNUSUFN</td></tr>
+<tr align=center><td>2026013</td><td><a href="/GPS/NANU/2026/nanu.2026013.txt">SVN70 (PRN32) UNUSABLE JDAY 028/1307 - JDAY 029/0808</a></td><td>UNUSABLE</td></tr>
+<tr align=center><td>2026014</td><td><a href="/GPS/NANU/2026/nanu.2026014.txt">SVN58 (PRN12) FORECAST OUTAGE SUMMARY JDAY 029/1047 - JDAY 029/1557</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026015</td><td><a href="/GPS/NANU/2026/nanu.2026015.txt">SVN68 (PRN09) FORECAST OUTAGE JDAY 036/1215 - JDAY 037/0015</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026016</td><td><a href="/GPS/NANU/2026/nanu.2026016.txt">SVN82 (PRN20) LAUNCH JDAY 028</a></td><td>LAUNCH</td></tr>
+<tr align=center><td>2026017</td><td><a href="/GPS/NANU/2026/nanu.2026017.txt">SVN68 (PRN09) FORECAST OUTAGE SUMMARY JDAY 036/1241 - JDAY 036/1834</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026018</td><td><a href="/GPS/NANU/2026/nanu.2026018.txt">SVN65 (PRN24) UNUSABLE JDAY 039/0248 - UNTIL FURTHER NOTICE</a></td><td>UNUSUFN</td></tr>
+<tr align=center><td>2026019</td><td><a href="/GPS/NANU/2026/nanu.2026019.txt">SVN65 (PRN24) UNUSABLE JDAY 039/0248 - JDAY 039/0350</a></td><td>UNUSABLE</td></tr>
+<tr align=center><td>2026020</td><td><a href="/GPS/NANU/2026/nanu.2026020.txt">SVN52 (PRN31) FORECAST OUTAGE JDAY 057/2300 - JDAY 058/1100</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026021</td><td><a href="/GPS/NANU/2026/nanu.2026021.txt">SVN52 (PRN31) FORECAST OUTAGE SUMMARY JDAY 057/2314 - JDAY 058/0718</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026022</td><td><a href="/GPS/NANU/2026/nanu.2026022.txt">SVN82 (PRN20) USABLE JDAY 065/2222</a></td><td>USABINIT</td></tr>
+<tr align=center><td>2026023</td><td><a href="/GPS/NANU/2026/nanu.2026023.txt">SVN82 (PRN20) UNUSABLE JDAY 065/2228 - JDAY 065/2248</a></td><td>UNUNOREF</td></tr>
+<tr align=center><td>2026024</td><td><a href="/GPS/NANU/2026/nanu.2026024.txt">SVN82 (PRN20) UNUSABLE JDAY 065/2255 - UNTIL FURTHER NOTICE</a></td><td>UNUSUFN</td></tr>
+<tr align=center><td>2026025</td><td><a href="/GPS/NANU/2026/nanu.2026025.txt">SVN82 (PRN20) UNUSABLE JDAY 065/2255 - JDAY 068/2215</a></td><td>UNUSABLE</td></tr>
+<tr align=center><td>2026026</td><td><a href="/GPS/NANU/2026/nanu.2026026.txt">GENERAL MESSAGE TO ALL GPS USERS</a></td><td>GENERAL</td></tr>
+<tr align=center><td>2026027</td><td><a href="/GPS/NANU/2026/nanu.2026027.txt">GENERAL MESSAGE TO ALL GPS USERS</a></td><td>GENERAL</td></tr>
+<tr align=center><td>2026028</td><td><a href="/GPS/NANU/2026/nanu.2026028.txt">SVN79 (PRN28) FORECAST OUTAGE JDAY 085/1500 - JDAY 086/0300</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026029</td><td><a href="/GPS/NANU/2026/nanu.2026029.txt">SVN79 (PRN28) FORECAST OUTAGE SUMMARY JDAY 085/1513 - JDAY 085/2133</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026030</td><td><a href="/GPS/NANU/2026/nanu.2026030.txt">SVN61 (PRN02) FORECAST OUTAGE JDAY 099/2245 - JDAY 100/1045</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026031</td><td><a href="/GPS/NANU/2026/nanu.2026031.txt">SVN61 (PRN02) FORECAST OUTAGE SUMMARY JDAY 099/2249 - JDAY 100/0420</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026032</td><td><a href="/GPS/NANU/2026/nanu.2026032.txt">SVN82 (PRN20) FORECAST OUTAGE JDAY 107/0215 - JDAY 107/1415</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026033</td><td><a href="/GPS/NANU/2026/nanu.2026033.txt">SVN82 (PRN20) FORECAST OUTAGE SUMMARY JDAY 107/0225 - JDAY 107/0834</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026034</td><td><a href="/GPS/NANU/2026/nanu.2026034.txt">SVN44 (PRN22) FORECAST OUTAGE JDAY 114/0200 - JDAY 114/1400</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026035</td><td><a href="/GPS/NANU/2026/nanu.2026035.txt">SVN43 (PRN13) FORECAST OUTAGE JDAY 114/1600 - UNTIL FURTHER NOTICE</a></td><td>FCSTUUFN</td></tr>
+<tr align=center><td>2026036</td><td><a href="/GPS/NANU/2026/nanu.2026036.txt">SVN44 (PRN22) FORECAST OUTAGE SUMMARY JDAY 114/0207 - JDAY 114/0729</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026037</td><td><a href="/GPS/NANU/2026/nanu.2026037.txt">SVN81 (PRN21) FORECAST OUTAGE JDAY 120/1545 - JDAY 121/0345</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026038</td><td><a href="/GPS/NANU/2026/nanu.2026038.txt">SVN43 (PRN13) DECOMMISSIONING JDAY 114/2200</a></td><td>DECOM</td></tr>
+<tr align=center><td>2026039</td><td><a href="/GPS/NANU/2026/nanu.2026039.txt">SVN83 (PRN13) LAUNCH JDAY 111</a></td><td>LAUNCH</td></tr>
+<tr align=center><td>2026040</td><td><a href="/GPS/NANU/2026/nanu.2026040.txt">SVN81 (PRN21) FORECAST OUTAGE SUMMARY JDAY 120/1601 - JDAY 120/2151</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026041</td><td><a href="/GPS/NANU/2026/nanu.2026041.txt">SVN66 (PRN27) FORECAST OUTAGE JDAY 128/1800 - UNTIL FURTHER NOTICE</a></td><td>FCSTUUFN</td></tr>
+<tr align=center><td>2026042</td><td><a href="/GPS/NANU/2026/nanu.2026042.txt">SVN79 (PRN28) UNUSABLE JDAY 139/1415 - UNTIL FURTHER NOTICE</a></td><td>UNUSUFN</td></tr>
+<tr align=center><td>2026043</td><td><a href="/GPS/NANU/2026/nanu.2026043.txt">SVN66 (PRN27) FORECAST OUTAGE SUMMARY JDAY 128/1800 - JDAY 139/2124</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026044</td><td><a href="/GPS/NANU/2026/nanu.2026044.txt">SVN79 (PRN28) UNUSABLE JDAY 139/1359 - JDAY 141/1816</a></td><td>UNUSABLE</td></tr>
+<tr align=center><td>2026045</td><td><a href="/GPS/NANU/2026/nanu.2026045.txt">SVN53 (PRN17) FORECAST OUTAGE JDAY 155/0600 - JDAY 163/1800</a></td><td>FCSTMX</td></tr>
+<tr align=center><td>2026046</td><td><a href="/GPS/NANU/2026/nanu.2026046.txt">SVN53 (PRN17) FORECAST OUTAGE SUMMARY JDAY 155/0600 - JDAY 163/1551</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026047</td><td><a href="/GPS/NANU/2026/nanu.2026047.txt">SVN70 (PRN32) FORECAST OUTAGE JDAY 182/2130 - JDAY 183/0930</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026048</td><td><a href="/GPS/NANU/2026/nanu.2026048.txt">SVN78 (PRN11) UNUSABLE JDAY 177/1612 - UNTIL FURTHER NOTICE</a></td><td>UNUSUFN</td></tr>
+<tr align=center><td>2026049</td><td><a href="/GPS/NANU/2026/nanu.2026049.txt">SVN78 (PRN11) UNUSABLE JDAY 177/1612 - JDAY 177/1908</a></td><td>UNUSABLE</td></tr>
+<tr align=center><td>2026050</td><td><a href="/GPS/NANU/2026/nanu.2026050.txt">SVN69 (PRN03) FORECAST OUTAGE JDAY 188/1800 - JDAY 189/0600</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026051</td><td><a href="/GPS/NANU/2026/nanu.2026051.txt">SVN70 (PRN32) FORECAST OUTAGE SUMMARY JDAY 182/2140 - JDAY 183/0205</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026052</td><td><a href="/GPS/NANU/2026/nanu.2026052.txt">SVN69 (PRN03) FORECAST OUTAGE RESCHEDULED</a></td><td>FCSTRESCD</td></tr>
+<tr align=center><td>2026053</td><td><a href="/GPS/NANU/2026/nanu.2026053.txt">SVN69 (PRN03) FORECAST OUTAGE EXTENDED UNTIL FURTHER NOTICE</a></td><td>FCSTEXTD</td></tr>
+<tr align=center><td>2026054</td><td><a href="/GPS/NANU/2026/nanu.2026054.txt">SVN69 (PRN03) FORECAST OUTAGE SUMMARY JDAY 190/2337 - JDAY 191/0755</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026055</td><td><a href="/GPS/NANU/2026/nanu.2026055.txt">SVN71 (PRN26) FORECAST OUTAGE JDAY 198/0035 - JDAY 198/1235</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026056</td><td><a href="/GPS/NANU/2026/nanu.2026056.txt">SVN71 (PRN26) FORECAST OUTAGE SUMMARY JDAY 198/0046 - JDAY 198/0605</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026057</td><td><a href="/GPS/NANU/2026/nanu.2026057.txt">SVN48 (PRN07) FORECAST OUTAGE JDAY 205/0115 - JDAY 205/1315</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026058</td><td><a href="/GPS/NANU/2026/nanu.2026058.txt">SVN48 (PRN07) FORECAST OUTAGE SUMMARY JDAY 205/0116 - JDAY 205/0748</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026059</td><td><a href="/GPS/NANU/2026/nanu.2026059.txt">SVN50 (PRN05) FORECAST OUTAGE JDAY 219/0030 - JDAY 219/1230</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026060</td><td><a href="/GPS/NANU/2026/nanu.2026060.txt">SVN50 (PRN05) FORECAST OUTAGE SUMMARY JDAY 219/0110 - JDAY 219/0645</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026061</td><td><a href="/GPS/NANU/2026/nanu.2026061.txt">SVN57 (PRN29) FORECAST OUTAGE JDAY 223/1400 - JDAY 224/0000</a></td><td>FCSTMX</td></tr>
+<tr align=center><td>2026062</td><td><a href="/GPS/NANU/2026/nanu.2026062.txt">SVN65 (PRN24) FORECAST OUTAGE JDAY 225/2245 - JDAY 226/1045</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026063</td><td><a href="/GPS/NANU/2026/nanu.2026063.txt">SVN57 (PRN29) FORECAST OUTAGE SUMMARY JDAY 223/1449 - JDAY 223/2006</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026064</td><td><a href="/GPS/NANU/2026/nanu.2026064.txt">SVN65 (PRN24) FORECAST OUTAGE SUMMARY JDAY 225/2303 - JDAY 226/0343</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026065</td><td><a href="/GPS/NANU/2026/nanu.2026065.txt">SVN59 (PRN19) FORECAST OUTAGE JDAY 232/2115 - JDAY 233/0915</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026066</td><td><a href="/GPS/NANU/2026/nanu.2026066.txt">SVN59 (PRN19) FORECAST OUTAGE SUMMARY JDAY 232/2120 - JDAY 233/0348</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026067</td><td><a href="/GPS/NANU/2026/nanu.2026067.txt">SVN83 (PRN13) USABLE JDAY 245/2035</a></td><td>USABINIT</td></tr>
+<tr align=center><td>2026068</td><td><a href="/GPS/NANU/2026/nanu.2026068.txt">SVN62 (PRN25) UNUSABLE JDAY 245/2154 - UNTIL FURTHER NOTICE</a></td><td>UNUSUFN</td></tr>
+<tr align=center><td>2026069</td><td><a href="/GPS/NANU/2026/nanu.2026069.txt">SVN62 (PRN25) UNUSABLE JDAY 245/2154 - JDAY 246/0640</a></td><td>UNUSABLE</td></tr>
+<tr align=center><td>2026070</td><td><a href="/GPS/NANU/2026/nanu.2026070.txt">SVN76 (PRN23) FORECAST OUTAGE JDAY 254/0245 - JDAY 254/1445</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026071</td><td><a href="/GPS/NANU/2026/nanu.2026071.txt">SVN83 (PRN13) FORECAST OUTAGE JDAY 258/1845 - JDAY 259/0645</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026072</td><td><a href="/GPS/NANU/2026/nanu.2026072.txt">SVN76 (PRN23) FORECAST OUTAGE SUMMARY JDAY 254/0252 - JDAY 254/0834</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026073</td><td><a href="/GPS/NANU/2026/nanu.2026073.txt">SVN80 (PRN01) FORECAST OUTAGE JDAY 261/0300 - JDAY 261/1500</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026074</td><td><a href="/GPS/NANU/2026/nanu.2026074.txt">SVN83 (PRN13) FORECAST OUTAGE SUMMARY JDAY 258/1910 - JDAY 259/0149</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026075</td><td><a href="/GPS/NANU/2026/nanu.2026075.txt">SVN80 (PRN01) FORECAST OUTAGE SUMMARY JDAY 261/0309 - JDAY 261/0836</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026076</td><td><a href="/GPS/NANU/2026/nanu.2026076.txt">SVN55 (PRN15) FORECAST OUTAGE JDAY 267/2345 - JDAY 268/1145</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026077</td><td><a href="/GPS/NANU/2026/nanu.2026077.txt">SVN62 (PRN25) FORECAST OUTAGE JDAY 272/2200 - JDAY 273/1000</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026078</td><td><a href="/GPS/NANU/2026/nanu.2026078.txt">SVN55 (PRN15) FORECAST OUTAGE SUMMARY JDAY 268/0020 - JDAY 268/0533</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026079</td><td><a href="/GPS/NANU/2026/nanu.2026079.txt">GENERAL MESSAGE TO ALL GPS USERS</a></td><td>GENERAL</td></tr>
+<tr align=center><td>2026080</td><td><a href="/GPS/NANU/2026/nanu.2026080.txt">SVN62 (PRN25) FORECAST OUTAGE SUMMARY JDAY 272/2206 - JDAY 273/0315</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026081</td><td><a href="/GPS/NANU/2026/nanu.2026081.txt">SVN48 (PRN07) FORECAST OUTAGE JDAY 279/1630 - JDAY 280/0030</a></td><td>FCSTMX</td></tr>
+<tr align=center><td>2026082</td><td><a href="/GPS/NANU/2026/nanu.2026082.txt">SVN50 (PRN05) FORECAST OUTAGE JDAY 281/1530 - JDAY 281/2330</a></td><td>FCSTMX</td></tr>
+<tr align=center><td>2026083</td><td><a href="/GPS/NANU/2026/nanu.2026083.txt">SVN58 (PRN12) FORECAST OUTAGE JDAY 281/2300 - JDAY 282/2300</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026084</td><td><a href="/GPS/NANU/2026/nanu.2026084.txt">SVN48 (PRN07) FORECAST OUTAGE SUMMARY JDAY 279/1708 - JDAY 279/2006</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026085</td><td><a href="/GPS/NANU/2026/nanu.2026085.txt">SVN50 (PRN05) FORECAST OUTAGE SUMMARY JDAY 281/1609 - JDAY 281/1945</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026086</td><td><a href="/GPS/NANU/2026/nanu.2026086.txt">SVN52 (PRN31) FORECAST OUTAGE JDAY 286/1500 - JDAY 286/2300</a></td><td>FCSTMX</td></tr>
+<tr align=center><td>2026087</td><td><a href="/GPS/NANU/2026/nanu.2026087.txt">SVN53 (PRN17) FORECAST OUTAGE JDAY 288/1530 - JDAY 288/2330</a></td><td>FCSTMX</td></tr>
+<tr align=center><td>2026088</td><td><a href="/GPS/NANU/2026/nanu.2026088.txt">SVN58 (PRN12) FORECAST OUTAGE SUMMARY JDAY 281/2317 - JDAY 282/0614</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026089</td><td><a href="/GPS/NANU/2026/nanu.2026089.txt">SVN52 (PRN31) FORECAST OUTAGE SUMMARY JDAY 286/1813 - JDAY 286/2106</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026090</td><td><a href="/GPS/NANU/2026/nanu.2026090.txt">SVN53 (PRN17) FORECAST OUTAGE SUMMARY JDAY 288/1718 - JDAY 288/1940</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026091</td><td><a href="/GPS/NANU/2026/nanu.2026091.txt">SVN55 (PRN15) FORECAST OUTAGE JDAY 294/1530 - JDAY 294/2330</a></td><td>FCSTMX</td></tr>
+<tr align=center><td>2026092</td><td><a href="/GPS/NANU/2026/nanu.2026092.txt">SVN58 (PRN12) FORECAST OUTAGE JDAY 295/1700 - JDAY 296/0100</a></td><td>FCSTMX</td></tr>
+<tr align=center><td>2026093</td><td><a href="/GPS/NANU/2026/nanu.2026093.txt">SVN72 (PRN08) FORECAST OUTAGE JDAY 296/0150 - JDAY 296/1350</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026094</td><td><a href="/GPS/NANU/2026/nanu.2026094.txt">SVN55 (PRN15) FORECAST OUTAGE RESCHEDULED</a></td><td>FCSTRESCD</td></tr>
+<tr align=center><td>2026095</td><td><a href="/GPS/NANU/2026/nanu.2026095.txt">SVN58 (PRN12) FORECAST OUTAGE RESCHEDULED</a></td><td>FCSTRESCD</td></tr>
+<tr align=center><td>2026096</td><td><a href="/GPS/NANU/2026/nanu.2026096.txt">SVN72 (PRN08) FORECAST OUTAGE SUMMARY JDAY 296/0245 - JDAY 296/0709</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026097</td><td><a href="/GPS/NANU/2026/nanu.2026097.txt">SVN75 (PRN18) FORECAST OUTAGE JDAY 302/2100 - JDAY 303/0900</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026098</td><td><a href="/GPS/NANU/2026/nanu.2026098.txt">SVN55 (PRN15) FORECAST OUTAGE SUMMARY JDAY 300/1617 - JDAY 300/1920</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026099</td><td><a href="/GPS/NANU/2026/nanu.2026099.txt">SVN58 (PRN12) FORECAST OUTAGE SUMMARY JDAY 302/1619 - JDAY 302/1943</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026100</td><td><a href="/GPS/NANU/2026/nanu.2026100.txt">SVN75 (PRN18) FORECAST OUTAGE SUMMARY JDAY 302/2131 - JDAY 303/0304</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026101</td><td><a href="/GPS/NANU/2026/nanu.2026101.txt">SVN58 (PRN12) FORECAST OUTAGE JDAY 314/2045 - JDAY 315/2045</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026102</td><td><a href="/GPS/NANU/2026/nanu.2026102.txt">SVN58 (PRN12) FORECAST OUTAGE SUMMARY JDAY 314/2057 - JDAY 315/0333</a></td><td>FCSTSUMM</td></tr>
+<tr align=center><td>2026103</td><td><a href="/GPS/NANU/2026/nanu.2026103.txt">SVN81 (PRN21) UNUSABLE JDAY 326/0937 - UNTIL FURTHER NOTICE</a></td><td>UNUSUFN</td></tr>
+<tr align=center><td>2026104</td><td><a href="/GPS/NANU/2026/nanu.2026104.txt">SVN81 (PRN21) UNUSABLE JDAY 326/0937 - JDAY 326/1304</a></td><td>UNUSABLE</td></tr>
+<tr align=center><td>2026105</td><td><a href="/GPS/NANU/2026/nanu.2026105.txt">SVN67 (PRN06) FORECAST OUTAGE JDAY 337/1600 - JDAY 338/0400</a></td><td>FCSTDV</td></tr>
+<tr align=center><td>2026106</td><td><a href="/GPS/NANU/2026/nanu.2026106.txt">SVN67 (PRN06) FORECAST OUTAGE JDAY 337/1609 - JDAY 338/0159</a></td><td>FCSTSUMM</td></tr>
+</table>
+
+&nbsp;
+
+<div width=100% style="margin: auto; max-width: 700px;">
+<p>Notes:</p>
+<ul>
+<li>All GPS NANU messages and documentation are obtained from the 
+<a target="_BLANK" href="https://gps.afspc.af.mil/gps/archive/">2nd Space Operations Squadron</a> and the 
+<a target="_BLANK" href="http://www.navcen.uscg.gov/?pageName=gpsNanuInfo">US Coast Guard Navigation Center</a>.</li>
+<li>NANUs found to be incorrect are marked as <a href="/GPS/NANU/nanu.discrepancy.php">[BAD]</a>. NANUs which have been corrected are marked as [CORRECTED].
+See the <a href="/GPS/NANU/nanu.discrepancy.php">NANU Discrepancy file</a> for details.</li>
+</ul>
+</div>
+
+<hr width=50%>
+
+<table class="center outline" cellpadding=3 width=100% style="max-width: 350px;">
+<tr class=header><th colspan=4>GPS NANU Messages</th></tr>
+<tr>
+  <td class=center valign=top width=25%>
+    <a href="/GPS/NANU/1990/">1990</a><br>
+    <a href="/GPS/NANU/1991/">1991</a><br>
+    <a href="/GPS/NANU/1992/">1992</a><br>
+    <a href="/GPS/NANU/1993/">1993</a><br>
+    <a href="/GPS/NANU/1994/">1994</a><br>
+    <a href="/GPS/NANU/1995/">1995</a><br>
+    <a href="/GPS/NANU/1996/">1996</a><br>
+    <a href="/GPS/NANU/1997/">1997</a><br>
+    <a href="/GPS/NANU/1998/">1998</a><br>
+    <a href="/GPS/NANU/1999/">1999</a><br>
+    </td>
+  <td class=center valign=top width=25%>
+    <a href="/GPS/NANU/2000/">2000</a><br>
+    <a href="/GPS/NANU/2001/">2001</a><br>
+    <a href="/GPS/NANU/2002/">2002</a><br>
+    <a href="/GPS/NANU/2003/">2003</a><br>
+    <a href="/GPS/NANU/2004/">2004</a><br>
+    <a href="/GPS/NANU/2005/">2005</a><br>
+    <a href="/GPS/NANU/2006/">2006</a><br>
+    <a href="/GPS/NANU/2007/">2007</a><br>
+    <a href="/GPS/NANU/2008/">2008</a><br>
+    <a href="/GPS/NANU/2009/">2009</a><br>
+    </td>
+  <td class=center valign=top width=25%>
+    <a href="/GPS/NANU/2010/">2010</a><br>
+    <a href="/GPS/NANU/2011/">2011</a><br>
+    <a href="/GPS/NANU/2012/">2012</a><br>
+    <a href="/GPS/NANU/2013/">2013</a><br>
+    <a href="/GPS/NANU/2014/">2014</a><br>
+    <a href="/GPS/NANU/2015/">2015</a><br>
+    <a href="/GPS/NANU/2016/">2016</a><br>
+    <a href="/GPS/NANU/2017/">2017</a><br>
+    <a href="/GPS/NANU/2018/">2018</a><br>
+    <a href="/GPS/NANU/2019/">2019</a><br>
+    </td>
+  <td class=center valign=top width=25%>
+    <a href="/GPS/NANU/2020/">2020</a><br>
+    <a href="/GPS/NANU/2021/">2021</a><br>
+    <a href="/GPS/NANU/2022/">2022</a><br>
+    <a href="/GPS/NANU/2023/">2023</a><br>
+    <a href="/GPS/NANU/2024/">2024</a><br>
+    <a href="/GPS/NANU/2025/">2025</a><br>
+    <a href="/GPS/NANU/2026/">2026</a><br>
+    2027<br>
+    2028<br>
+    2029<br>
+    </td>
+  </tr>
+</table>
+
+<table class="center outline striped" cellpadding=3 width=100% style="max-width: 350px;">
+<tr class=header><th colspan=2>Latest</th></tr>
+<tr><td align=center width=50%>
+	<a href="/GPS/status/2026/">Status Messages</a></td>
+	<td align=center width=50%>
+	<a href="/GPS/NANU/2026/">NANUs</a></td></tr>
+<tr><td align=center>
+	<a href="/GPS/almanac/SEM/2026/">SEM Almanacs</a></td>
+	<td align=center>
+	<a href="/GPS/almanac/Yuma/2026/">Yuma Almanacs</a></td></tr>
+</table>
+<table class="center outline striped" cellpadding=3 width=100% style="max-width: 350px;">
+<tr class=header><th colspan=2>2026</th></tr>
+<tr><td align=center width=50%>
+	<a href="/GPS/status/2026/">Status Messages</a></td>
+	<td align=center width=50%>
+	<a href="/GPS/NANU/2026/">NANUs</a></td></tr>
+<tr><td align=center>
+	<a href="/GPS/almanac/SEM/2026/">SEM Almanacs</a></td>
+	<td align=center>
+	<a href="/GPS/almanac/Yuma/2026/">Yuma Almanacs</a></td></tr>
+</table>
+
+<br>
+<footer class="footer lightBG">
+	<div class="d-flex justify-content-between align-items-center">
+		<span class=NOmobile>
+		<img src="/images/CT-icon-256-t.png" alt="CelesTrak" height=100 style="padding-left: 25px; padding-right: 50px;">
+		</span>
+  	<span class="center mediumSize" style="padding-top: 10px; padding-bottom: 10px; font-style: italic; margin: auto;">
+    	<a href="/webmaster.php" title="About the Webmaster">Dr. T.S. Kelso</a>
+    	<a href="mailto:TS.Kelso@celestrak.org">[TS.Kelso@celestrak.org]</a><br>
+    	Follow <a href="https://bsky.app/profile/tskelso.bsky.social">@TSKelso</a> on Bluesky<br>
+  		  Last updated: 2026 Dec 04 08:07:53 UTC<br>
+  Accessed 118,265 times<br>
+  Current system time: 2026 Dec 06 07:13:27 UTC<br>
+  		<a tabindex="0" title="CelesTrak's Simple Privacy Policy" data-toggle="popover" data-trigger="focus"
+  		data-placement="top" data-content="We do not use cookies on CelesTrak and
+  		we do not collect any personal information, other than IP addresses, which
+  		are used to detect and block malicious activity and to assess system
+  		performance. We do not use IP addresses for tracking or any other
+  		purposes. No personal data is shared with third parties."><span style="color:blue">CelesTrak's
+  		Simple Privacy Policy</span></a>
+  	</span>
+		<span class=NOmobile>
+		<img src="/images/CT-icon-256-t.png" alt="CelesTrak" height=100 style="padding-left: 50px; padding-right: 25px;">
+		</span>
+	</div>
+</footer>
+
+<script>
+$(document).ready(function(){
+    $('[data-toggle="popover"]').popover();   
+});
+$('.popover-dismiss').popover({
+  trigger: 'focus'
+});
+</script>
+</div>
+
+</body>
+
+</html>
