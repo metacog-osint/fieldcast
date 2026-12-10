@@ -33,6 +33,8 @@ UA = "tic-fieldcast/0.1 (research; +https://theintelligence.company)"
 OPEN_TYPES = {"FCSTDV", "FCSTMX", "FCSTUUFN", "FCSTRESCD", "FCSTEXTD", "UNUSUFN"}
 CLOSED_TYPES = {"FCSTSUMM", "UNUSABLE", "UNUNOREF"}
 NOTICE_TYPES = {"GENERAL", "LEAPSEC", "LAUNCH", "USABINIT", "DECOM"}
+# Only these types close, move or extend the message they reference (FC-E3); a GENERAL notice that names an outage doesn't.
+SUPERSEDING_TYPES = {"FCSTSUMM", "FCSTCANC", "FCSTRESCD", "FCSTEXTD", "UNUSABLE"}
 RECENT_DAYS = 7
 NOTICE_DAYS = 30
 
@@ -59,6 +61,11 @@ def iso(t: dt.datetime | None) -> str | None:
     return t.strftime("%Y-%m-%dT%H:%M:%SZ") if t else None
 
 
+def _safe_url(u: str) -> str | None:
+    """Only links on celestrak.org are kept (FC-S1): a javascript: or off-site href from the index is dropped."""
+    return u if u.startswith("https://celestrak.org/") else None
+
+
 def parse_index(page: str) -> list[dict]:
     """Rows of a CelesTrak year index: number, subject, type, url, bad flag."""
     rows = []
@@ -69,7 +76,7 @@ def parse_index(page: str) -> list[dict]:
             "number": num,
             "subject": subject.replace("[BAD]", "").replace("[CORRECTED]", "").strip(),
             "type": typ.upper(),
-            "url": urllib.request.urljoin(BASE, m.group(1)) if m else None,
+            "url": _safe_url(urllib.request.urljoin(BASE, m.group(1))) if m else None,
             "bad": "[BAD]" in subject,
         })
     return rows
@@ -133,7 +140,7 @@ def classify(messages: list[dict], now: dt.datetime) -> dict:
     by_num = {m["number"]: m for m in messages if m.get("number")}
     superseded: dict[str, str] = {}
     for m in messages:
-        if m.get("reference") and m["reference"] in by_num:
+        if m.get("reference") and m["reference"] in by_num and m["type"] in SUPERSEDING_TYPES:
             superseded[m["reference"]] = m["number"]
     decom: dict[str, dt.datetime] = {}
     for m in messages:

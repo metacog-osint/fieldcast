@@ -46,7 +46,7 @@ function h(tag, attrs, kids) {
 }
 function t(iso) { return iso ? TicTime.format(iso, { year: true }) : "until further notice"; }
 function sat(r) { return "PRN " + (r.prn || "?") + (r.svn ? " (SVN " + r.svn + ")" : ""); }
-function link(r) { return r.url ? h("a", { href: r.url, text: r.number }) : r.number; }
+function link(r) { return r.url && r.url.indexOf("https://celestrak.org/") === 0 ? h("a", { href: r.url, text: r.number }) : r.number; }
 function table(rows, empty) {
   if (!rows || !rows.length) return h("p", { class: "muted", text: empty });
   var tb = h("tbody");
