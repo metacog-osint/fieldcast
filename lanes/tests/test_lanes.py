@@ -96,6 +96,20 @@ class NanuClassify(unittest.TestCase):
         self.assertEqual(len(nanu.classify([ufn], now)["active"]), 1)
         self.assertEqual(nanu.classify([ufn, dec], now)["active"], [])
 
+    def test_general_notice_does_not_close_an_outage(self):
+        base = {"svn": "50", "prn": "5", "issued": "2026-12-01T00:00:00Z", "subject": "x"}
+        ufn = {**base, "number": "2026300", "type": "UNUSUFN", "reference": None, "start": "2026-11-01T00:00:00Z", "stop": None}
+        gen = {**base, "number": "2026301", "type": "GENERAL", "reference": "2026300", "start": None, "stop": None}
+        out = nanu.classify([ufn, gen], dt.datetime(2026, 12, 6, tzinfo=UTC))
+        self.assertEqual([r["number"] for r in out["active"]], ["2026300"])
+
+    def test_index_links_stay_on_celestrak(self):
+        page = ('<tr><td>2026999</td><td><a href="javascript:alert(1)">bad</a></td><td>GENERAL</td></tr>'
+                '<tr><td>2026998</td><td><a href="https://evil.example/x">off</a></td><td>GENERAL</td></tr>')
+        self.assertEqual(nanu._safe_url("https://celestrak.org/GPS/NANU/2026/a.txt"), "https://celestrak.org/GPS/NANU/2026/a.txt")
+        self.assertIsNone(nanu._safe_url("javascript:alert(1)"))
+        self.assertIsNone(nanu._safe_url("https://evil.example/x"))
+
     def test_collect_offline(self):
         pages = {"https://celestrak.org/GPS/NANU/2026/": read("index2026.html")}
 
