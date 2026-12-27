@@ -20,13 +20,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - name: Tests (offline, saved replies)
         run: python -m unittest discover -s lanes/tests
       - name: NANU cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: data/nanu
           key: nanu-${{ github.run_id }}-${{ github.run_attempt }}
@@ -39,11 +39,11 @@ jobs:
       - name: Collect and build
         run: python lanes/build.py
       - name: Save the NANU cache
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: data/nanu
           key: nanu-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with: { path: output }
   deploy:
     needs: build
@@ -53,4 +53,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
