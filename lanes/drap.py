@@ -25,7 +25,7 @@ import urllib.request
 
 URL = "https://services.swpc.noaa.gov/text/drap_global_frequencies.txt"
 UA = "tic-fieldcast/0.1 (research; +https://theintelligence.company)"
-# Red River Valley box: Hallock MN (48.8N) to Fargo-Moorhead (46.9N) and south to Wahpeton (46.3N); -97.5 to -96.5.
+# Red River Valley box: Hallock MN (48.8N) to Fargo (46.9N) and south to Wahpeton (46.3N); -97.5 to -96.5.
 # Grid cells whose centres fall in 45-50N, 100-94W cover it: latitudes 45, 47, 49 and longitudes -98, -94.
 VALLEY = {"lat": (45.0, 50.0), "lon": (-100.0, -94.0), "name": "Red River Valley (45-50N, 100-94W grid cells)"}
 

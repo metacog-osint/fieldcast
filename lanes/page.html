@@ -3,30 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FieldCast: GPS outage notices and HF absorption</title>
-<meta name="description" content="GPS satellites that are out of service, and how much HF radio signal the ionosphere is absorbing, for farmers who steer by GPS and for HF radio users.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231e6b3a'/%3E%3Cpath d='M3 12c2-5 8-5 10 0M5.5 12c1-2.5 4-2.5 5 0' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Ccircle cx='8' cy='5' r='1.8' fill='%23fff'/%3E%3C/svg%3E">
+<title>FieldCast: GPS satellite outages and HF radio absorption</title>
+<meta name="description" content="FieldCast lists the GPS satellites that are out of service and shows how much HF radio signal the upper atmosphere is absorbing, for farmers who steer by GPS.">
+<!-- link preview -->
+<link rel="canonical" href="https://metacog-osint.github.io/fieldcast/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Intelligence Company">
+<meta property="og:title" content="FieldCast: GPS satellite outages and HF radio absorption">
+<meta property="og:description" content="FieldCast lists the GPS satellites that are out of service and shows how much HF radio signal the upper atmosphere is absorbing, for farmers who steer by GPS.">
+<meta property="og:url" content="https://metacog-osint.github.io/fieldcast/">
+<meta property="og:image" content="https://metacog-osint.github.io/fieldcast/og-card.png?v=d780e9857f">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A chart of NOAA&#x27;s average storm forecast beside the smaller share of days when GPS signals were disturbed, next to the name FieldCast.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /link preview -->
+<!--ICON-->
 <link rel="stylesheet" href="tic-time.css">
-<style>
-  :root { --fg:#1b1f23; --muted:#5a6470; --line:#d8dde3; --bg:#fbfcfd; --warn:#8a4b00; --ok:#1e6b3a; }
-  body { font: 15px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); margin: 0; }
-  main { max-width: 880px; margin: 0 auto; padding: 16px 20px 40px; }
-  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-  h1 { font-size: 22px; margin: 8px 0; } h2 { font-size: 18px; margin: 28px 0 6px; } h3 { font-size: 15px; margin: 16px 0 4px; }
-  .muted { color: var(--muted); } .stale { color: var(--warn); font-weight: 600; }
-  table { border-collapse: collapse; width: 100%; margin: 6px 0; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-size: 13px; color: var(--muted); font-weight: 600; }
-  .big { font-size: 28px; font-weight: 700; } .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fff; }
-  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  .lead { font-size: 17px; margin: 8px 0; }
-  @media (max-width: 560px) {
-    thead { display: none; } table, tbody, tr, td { display: block; }
-    tr { border: 1px solid var(--line); border-radius: 8px; background: #fff; margin: 8px 0; padding: 6px 10px; }
-    td { border: 0; padding: 2px 0; } td::before { content: attr(data-label) ": "; color: var(--muted); }
-  }
-  .method { font-size: 13px; color: var(--muted); } a { color: #0b5cad; }
-</style>
+<link rel="stylesheet" href="tic-nav.css">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 <main>
@@ -43,7 +38,12 @@
 
 <h2>HF radio absorption (NOAA SWPC D-RAP)</h2>
 <div id="drap"></div>
+
+<h2>Test of NOAA's storm forecast</h2>
+<p>NOAA's next-day storm forecast was scored against two years of measurements over the Red River Valley. A warning at a 30% chance of a storm would have been false on 168 of 185 days, so this page gives no storm warning. <a href="forecast-test.html">Read the forecast test</a>.</p>
+<!--FOOTER-->
 </main>
+<script src="tic-nav.js" defer></script>
 <script src="tic-time.js"></script>
 <script src="freshness.js"></script>
 <script>
@@ -74,6 +74,7 @@ function source(s, label, url) {
   p.append(web(s.url), " " + label + ": ", web(url), ".");
   return p;
 }
+function area(d) { return d.valley.name.split(" (")[0]; }
 function today(n, d, groups) {
   var said = [];
   if (n) {
@@ -83,8 +84,8 @@ function today(n, d, groups) {
   }
   if (d) {
     said.push("At " + t(d.valid_at) + ", NOAA's model showed " + (Freshness.reachesHF(d.valley.haf_mhz)
-      ? "HF radio below " + d.valley.haf_mhz.toFixed(1) + " MHz losing at least a fifth of its power (1 dB) in the area this page covers."
-      : "no HF frequency losing as much as a fifth of its power (1 dB) in the area this page covers."));
+      ? "HF radio below " + d.valley.haf_mhz.toFixed(1) + " MHz losing at least a fifth of its power (1 dB) in the " + area(d) + "."
+      : "no HF frequency losing as much as a fifth of its power (1 dB) in the " + area(d) + "."));
   }
   return said.join(" ");
 }
@@ -120,7 +121,7 @@ function render() {
       " old, and NOAA updates it every few minutes. " + (d.error ? "The latest fetch failed. " : ""), web(d.source.about_url, "NOAA has the current map"), "."]));
     var v = d.valley.haf_mhz, g = d.global_max;
     box.append(h("div", { class: "row" }, [
-      h("div", { class: "card" }, [h("div", { class: "muted", text: "Red River Valley" }), h("div", { class: "big", text: v.toFixed(1) + " MHz" }),
+      h("div", { class: "card" }, [h("div", { class: "muted", text: area(d) }), h("div", { class: "big", text: v.toFixed(1) + " MHz" }),
         h("div", { text: Freshness.reachesHF(v) ? "HF below " + v.toFixed(1) + " MHz loses at least 1 dB here." : v > 0 ? "This is below the HF band (3 to 30 MHz), so no HF frequency loses 1 dB here." : "No modelled absorption here at 1 dB." })]),
       h("div", { class: "card" }, [h("div", { class: "muted", text: "Highest anywhere" }), h("div", { class: "big", text: g.haf_mhz.toFixed(1) + " MHz" }),
         h("div", { text: g.haf_mhz > 0 ? "Centred near " + Math.abs(g.lat) + (g.lat >= 0 ? "N " : "S ") + Math.abs(g.lon) + (g.lon >= 0 ? "E" : "W") + ". Some absorption in " + Math.round(d.global_share_affected * 100) + "% of the grid cells." : "No absorption at 1 dB anywhere." })])

@@ -3,8 +3,8 @@ The code is licensed under the GNU Affero General Public License v3.0 (LICENSE).
 
 Shared files in this repository keep their own licence:
 
-- lanes/static/tic-time.js, lanes/static/tic-time.css
-  The Intelligence Company's shared time display, MIT.
+- lanes/static/tic-time.js, lanes/static/tic-time.css, lanes/static/tic-nav.js, lanes/static/tic-nav.css
+  The Intelligence Company's shared time display and top bar, MIT.
   Canonical copies: site/shared/ in github.com/metacog-osint/theintelligence-company.
 
 Data keeps its sources' terms:
