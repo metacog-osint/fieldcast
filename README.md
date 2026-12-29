@@ -4,9 +4,8 @@ FieldCast lists the GPS satellites that are out of service, and it shows how muc
 is absorbing. It is for farmers who steer by GPS and for people who use HF radio. The regional reading covers the Red
 River Valley of North Dakota and Minnesota today, and the region is one setting in `lanes/drap.py`.
 
-Live page: https://metacog-osint.github.io/fieldcast/. The build is scheduled every hour, and GitHub runs it every few
-hours in practice. The page works out the age of its data from the viewer's clock and marks a lane stale after 90
-minutes.
+Live page: https://metacog-osint.github.io/fieldcast/. The page is rebuilt every hour, at five past. It works out the
+age of its data from the viewer's clock and marks a lane stale after 90 minutes.
 
 ![The FieldCast page with today's two readings in words, the outage tables and the absorption figures](docs/page.png)
 
