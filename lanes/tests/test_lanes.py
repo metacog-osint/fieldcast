@@ -15,7 +15,9 @@ import urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+import build  # noqa: E402
 import drap  # noqa: E402
+import forecast_test  # noqa: E402
 import nanu  # noqa: E402
 
 FIX = os.path.join(HERE, "fixtures")
@@ -281,6 +283,36 @@ class PageClock(unittest.TestCase):
         self.assertIn('src="freshness.js"', page)
         self.assertIn("Freshness.oldest([DATA.built_at, n.fetched_at], now)", page)
         self.assertIn("Freshness.oldest([DATA.built_at, d.valid_at], now)", page)
+
+
+class ForecastTest(unittest.TestCase):
+    """The figures the page and the README state, recomputed from the daily file."""
+
+    def setUp(self):
+        self.s = forecast_test.score(forecast_test.load())
+
+    def test_scores(self):
+        s = self.s
+        self.assertEqual((s["days"], s["events"], s["first"], s["last"]), (727, 21, "2024-01-02", "2025-12-31"))
+        self.assertEqual([(w["days"], w["hits"], w["false"]) for w in s["watches"]],
+                         [(248, 20, 228), (185, 17, 168), (64, 10, 54)])
+        self.assertEqual([(b["days"], b["events"]) for b in s["bands"]], [(310, 1), (184, 1), (169, 9), (64, 10)])
+        self.assertEqual([round(s[k], 3) for k in ("skill", "roc", "brier_pairs", "brier_same_as_yesterday")],
+                         [-1.498, 0.868, 0.070, 0.043])
+        self.assertEqual([round(x, 2) for x in s["watches"][1]["interval"]], [0.60, 0.92])
+        self.assertEqual([d["date"] for d in s["missed"]], ["2024-10-08", "2024-11-09", "2025-06-13", "2025-12-11"])
+
+    def test_page_is_complete(self):
+        page = build.frame(forecast_test.build())
+        self.assertNotIn("{{", page)
+        self.assertNotIn("<!--", page.split("<body>")[1])
+        self.assertEqual(page.count("<path class="), 8)
+        self.assertIn("false on 168 of them", page)
+
+    def test_other_places_state_the_same_result(self):
+        for name in ("lanes/page.html", "README.md"):
+            with open(os.path.join(os.path.dirname(os.path.dirname(HERE)), name), encoding="utf-8") as fh:
+                self.assertIn("false on 168 of 185", " ".join(fh.read().split()), name)
 
 
 if __name__ == "__main__":

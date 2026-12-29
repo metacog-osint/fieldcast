@@ -15,6 +15,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import drap  # noqa: E402
+import forecast_test  # noqa: E402
 import nanu  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
@@ -32,10 +33,22 @@ METHOD = {
         "NOAA SWPC's D-Region Absorption Predictions: the highest radio frequency that loses at least 1 dB crossing "
         "the lowest layer of the ionosphere, from solar X-rays (sunlit side only; a low background on any day, much higher in flares) and solar proton events (high "
         "latitudes). It concerns HF radio (3-30 MHz), not GPS: GPS signals pass this layer essentially unaffected. "
-        "Shown for HF radio users and as a sign of an active Sun. The valley value is the highest of the grid cells "
-        "covering 45-50N, 100-94W."
+        "Shown for HF radio users and as a sign of an active Sun. The regional value is the highest of the grid cells "
+        "covering 45-50N, 100-94W, which hold the Red River Valley of North Dakota and Minnesota."
     ),
 }
+
+
+FOOTER = (
+    '<footer>FieldCast is a program of <a href="https://theintelligence.company/">The Intelligence Company</a>. '
+    'The <a href="https://github.com/metacog-osint/fieldcast">source code</a> is open under AGPL-3.0.</footer>'
+)
+
+
+def frame(page: str) -> str:
+    """The parts every page shares: the icon in the head and the footer."""
+    with open(os.path.join(HERE, "icon.html"), encoding="utf-8") as fh:
+        return page.replace("<!--ICON-->", fh.read().strip()).replace("<!--FOOTER-->", FOOTER)
 
 
 def run(now: dt.datetime | None = None) -> dict:
@@ -61,11 +74,14 @@ def run(now: dt.datetime | None = None) -> dict:
         json.dump(doc, fh, indent=1)
     with open(os.path.join(HERE, "page.html"), encoding="utf-8") as fh:
         page = fh.read()
-    for name in ("tic-time.js", "tic-time.css", "freshness.js"):
+    for name in os.listdir(os.path.join(HERE, "static")):
         shutil.copyfile(os.path.join(HERE, "static", name), os.path.join(OUT, name))
+    shutil.copyfile(forecast_test.DATA, os.path.join(OUT, "forecast-test-days.csv"))
+    with open(os.path.join(OUT, "forecast-test.html"), "w", encoding="utf-8") as fh:
+        fh.write(frame(forecast_test.build()))
     data = json.dumps(doc).replace("</", "<\\/")
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as fh:
-        fh.write(page.replace("/*LANES_JSON*/null", data))
+        fh.write(frame(page).replace("/*LANES_JSON*/null", data))
     return doc
 
 

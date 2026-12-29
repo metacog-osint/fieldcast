@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FieldCast: a test of NOAA's storm forecast for GPS steering</title>
+<meta name="description" content="NOAA's next-day storm forecast scored against measured GPS disturbance over the Red River Valley in 2024 and 2025. Most warnings would have been false.">
+<!-- link preview -->
+<link rel="canonical" href="https://metacog-osint.github.io/fieldcast/forecast-test.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Intelligence Company">
+<meta property="og:title" content="FieldCast: a test of NOAA&#x27;s storm forecast for GPS steering">
+<meta property="og:description" content="NOAA&#x27;s next-day storm forecast scored against measured GPS disturbance over the Red River Valley in 2024 and 2025. Most warnings would have been false.">
+<meta property="og:url" content="https://metacog-osint.github.io/fieldcast/forecast-test.html">
+<meta property="og:image" content="https://metacog-osint.github.io/fieldcast/og-card.png?v=d780e9857f">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A chart of NOAA&#x27;s average storm forecast beside the smaller share of days when GPS signals were disturbed, next to the name FieldCast.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /link preview -->
+<!--ICON-->
+<link rel="stylesheet" href="tic-nav.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+<p><a href="./">FieldCast: today's readings</a></p>
+<h1>A test of NOAA's next-day storm forecast for the Red River Valley</h1>
+
+<p class="lead">Suppose farmers in the valley had been warned every time NOAA gave a {{WATCH}} chance of a geomagnetic storm on the next day. In 2024 and 2025 that warning would have gone out on {{WATCH_DAYS}} days, and it would have been false on {{FALSE}} of them. It would have caught {{HITS}} of the {{EVENTS}} days when the upper atmosphere disturbed GPS signals over the valley for an hour or more.</p>
+<p class="lead">FieldCast does not send storm warnings, and this result is the reason.</p>
+
+<h2>What was compared</h2>
+<p><strong>The forecast.</strong> NOAA's Space Weather Prediction Center publishes a daily report at 22:00 UTC with the chance of a geomagnetic storm on the next day. The test used the figure for middle latitudes, and added the chance of a minor storm to the chance of a major or severe one. NOAA forecasts the storm itself and does not offer this figure as a forecast of GPS trouble in one region. The test therefore scores a use that NOAA did not design it for.</p>
+<p><strong>The outcome.</strong> Four permanent GPS stations stand in the valley, at Fargo and Hillsboro in North Dakota and at Donaldson and Hallock in Minnesota. Their public data shows how quickly the ionosphere is changing the signal from each satellite. The measure is called ROTI, the rate of change of the total electron content index. A 5-minute period counted as disturbed when at least two stations reported and the median ROTI was above 0.5 TECU per minute at half of them or more. A day counted as disturbed when it had at least 12 such periods, which is one hour in total.</p>
+<p><strong>The link to steering.</strong> Farm autosteer often relies on RTK, a correction that brings GPS to within a few centimetres. An earlier FieldCast test computed RTK positions between two pairs of stations in the valley on 17 days of 2024 and 2025. The positions were good to 5 cm for 0.5% of the time while this measure was above the limit, and for 71% of the time otherwise.</p>
+<p><strong>The days.</strong> The test scored {{DAYS}} days from {{FIRST}} to {{LAST}}. {{EVENTS}} of them were disturbed, which is {{RATE}}. Three days were left out, because one had no report from the day before and two had too little station data.</p>
+
+<h2>False alarms and days caught</h2>
+{{TABLE_WATCHES}}
+<p>With only {{EVENTS}} disturbed days, the hit rate is uncertain. The {{WATCH}} warning caught {{HIT_SHARE}} of them, and the 95% interval runs from {{HIT_LOW}} to {{HIT_HIGH}}. Disturbed days come in runs during the same storm, so the real uncertainty is wider than that.</p>
+
+<h2>Forecast chance and what happened</h2>
+<figure>
+<p class="legend"><span class="key s1"></span>NOAA's average forecast <span class="key s2"></span>Share of days that were disturbed</p>
+{{CHART}}
+</figure>
+{{TABLE_BANDS}}
+<p>The forecast was much higher than the share of days that turned out disturbed. When NOAA gave a chance of 50% or more, the average forecast was {{HIGH_FORECAST}}, and {{HIGH_EVENTS}} of {{HIGH_DAYS}} days were disturbed.</p>
+<p>A low forecast was a good sign of a quiet day. NOAA gave less than 10% on {{LOW_DAYS}} days, and {{LOW_EVENTS}} of them was disturbed.</p>
+
+<h2>The three tests</h2>
+<p>The forecast failed all three.</p>
+<table>
+<thead><tr><th>Test</th><th>To pass</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td data-label="Test">Is it better than giving the average chance every day?</td><td data-label="To pass">A Brier skill score above 0</td><td data-label="Result">{{SKILL}}</td></tr>
+<tr><td data-label="Test">Is a warning at {{WATCH}} useful?</td><td data-label="To pass">At least 50% of disturbed days caught, and at most 50% of warnings false</td><td data-label="Result">{{HIT_SHARE}} caught, and {{FALSE_SHARE}} of warnings false</td></tr>
+<tr><td data-label="Test">Is it better than expecting the same as the day before?</td><td data-label="To pass">A lower Brier score</td><td data-label="Result">{{BRIER}} against {{BRIER_YESTERDAY}}</td></tr>
+</tbody>
+</table>
+<p>The Brier score is the average squared gap between the forecast and what happened, so a lower score is better. The forecast did put the days in a useful order. The area under its ROC curve is {{ROC}}, where 0.5 is chance and 1 is perfect. Its numbers are too high for this region, and a rule that corrects them would have to be tested on other years.</p>
+
+<h2>Disturbed days without a warning</h2>
+<p>The {{WATCH}} warning would have missed {{MISSES}} days.</p>
+{{TABLE_MISSED}}
+
+<h2>Limits</h2>
+<ul>
+<li>The project's notes record the tests and pass marks as set on 3 December 2026, before the scores were computed. No public timestamp shows this, because the repository's history starts on 7 December 2026.</li>
+<li>The stations are fixed survey-grade receivers that use GPS only and record every 30 seconds. Farm receivers use several satellite systems and may behave differently. No farm receiver was tested.</li>
+<li>2024 and 2025 were near the peak of the solar cycle. Quieter years will have fewer storms and different rates.</li>
+<li>Days run from midnight to midnight UTC, which is 6 or 7 p.m. in the valley.</li>
+<li>The result covers one region.</li>
+</ul>
+
+<h2>Data and method</h2>
+<p>The daily figures are in <a href="forecast-test-days.csv">a CSV file</a>. In <a href="https://github.com/metacog-osint/fieldcast">the source code</a>, <code>python lanes/forecast_test.py</code> works out the forecast scores on this page from that file. The scripts in <code>spike/</code> rebuild the file from NOAA's archives, which takes about 8 GB of downloads.</p>
+<ul>
+<li>Forecasts: NOAA SWPC, <a href="https://www.swpc.noaa.gov/products/report-and-forecast-solar-and-geophysical-activity">Report and Forecast of Solar and Geophysical Activity</a>. US government work, public domain.</li>
+<li>Station data: <a href="https://geodesy.noaa.gov/CORS/">NOAA CORS Network</a>. US government work, public domain.</li>
+<li>Measure: X. Pi and others, "Monitoring of global ionospheric irregularities using the Worldwide GPS Network", <a href="https://doi.org/10.1029/97GL02273">Geophysical Research Letters 24(18), 1997</a>.</li>
+<li>RTK positions: <a href="https://github.com/tomojitakasu/RTKLIB">RTKLIB</a>.</li>
+</ul>
+<!--FOOTER-->
+</main>
+<script src="tic-nav.js" defer></script>
+</body>
+</html>

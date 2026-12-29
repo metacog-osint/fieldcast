@@ -1,11 +1,21 @@
 # FieldCast
 
-GNSS reliability context for RTK autosteer users in the Red River Valley, from publicly available information. A
-program of The Intelligence Company (https://theintelligence.company).
+FieldCast lists the GPS satellites that are out of service, and it shows how much HF radio signal the upper atmosphere
+is absorbing. It is for farmers who steer by GPS and for people who use HF radio. The regional reading covers the Red
+River Valley of North Dakota and Minnesota today, and the region is one setting in `lanes/drap.py`.
 
 Live page: https://metacog-osint.github.io/fieldcast/. The build is scheduled every hour, and GitHub runs it every few
 hours in practice. The page works out the age of its data from the viewer's clock and marks a lane stale after 90
 minutes.
+
+![The FieldCast page with today's two readings in words, the outage tables and the absorption figures](docs/page.png)
+
+**A result.** NOAA's next-day storm forecast was scored against two years of GPS station data from the valley. A warning
+at a 30% chance of a storm would have caught 17 of 21 disturbed days and been false on 168 of 185.
+[The forecast test](https://metacog-osint.github.io/fieldcast/forecast-test.html) gives the tables, the limits and the
+daily data. `python lanes/forecast_test.py` prints its tables.
+
+FieldCast is a program of [The Intelligence Company](https://theintelligence.company).
 
 ## Lanes
 
@@ -26,6 +36,9 @@ python lanes/build.py                          # collect both lanes; writes outp
 python -m unittest discover -s lanes/tests     # offline tests on saved replies
 ```
 
+The tests run on every pull request and before every publish. They read saved replies and need no network. A few of them
+run the page's own script in Node.
+
 Standard library only. NANU texts are cached in `data/nanu/` (kept in the Actions cache between runs).
 
 ## Research scripts
@@ -43,3 +56,8 @@ trials on quiet days and before any storm day was run.
 ## Licence
 
 Code: GNU AGPL-3.0 (`LICENSE`). Shared files and data sources: `NOTICE`.
+
+## AI assistance
+
+The Intelligence Company builds and maintains this repository with AI coding agents (Anthropic's Claude Code).
+Automated tests run on each pull request.
