@@ -1,4 +1,5 @@
-"""Fixed station and day lists for the storm-replay test. Pre-registered in README.md on 29 Oct 2026; do not edit."""
+"""Fixed station and day lists for the storm-replay test. The project's notes record these as set on 29 Oct 2026,
+before scoring; no public timestamp shows it. Do not edit."""
 
 BANDS = {
     "valley": ["ndfa", "ndhi", "mndn", "mnhk"],

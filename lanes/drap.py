@@ -11,7 +11,7 @@ valley reads 0.0 at night whatever the Sun is doing; proton absorption is confin
 
 What it is not: D-RAP is about HF radio (3-30 MHz) and LF navigation, not GPS. GPS signals (L band, 1.2-1.6 GHz)
 pass through the D region essentially unaffected. FieldCast carries it as context for HF voice and data links and as a
-sign of an active Sun (a strong X-ray flare); it does not feed the RTK outlook.
+sign of an active Sun (a strong X-ray flare).
 
 The text file is a grid of 2 degrees latitude (89 to -89) by 4 degrees longitude (-178 to 178), measured from the
 file itself on 6 Dec 2026 (the product page describes a coarser 5 by 15 degree table). Stdlib only.

@@ -1,4 +1,5 @@
-"""Fixed settings for the forecast-skill hindcast. Pre-registered in README.md (part 3) on 3 Dec 2026; do not edit."""
+"""Fixed settings for the forecast-skill hindcast. The project's notes record these as set on 3 Dec 2026, before
+scoring; no public timestamp shows it. Do not edit."""
 import datetime as dt
 
 VALLEY = ["ndfa", "ndhi", "mndn", "mnhk"]

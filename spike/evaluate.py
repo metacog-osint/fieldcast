@@ -1,4 +1,4 @@
-"""Score the pre-registered tests T1-T4 and draw the figures.
+"""Score the fixed tests T1-T4 and draw the figures.
 
 Reads results/daily.csv, results/windows/*.csv and the GFZ Kp file. Writes results/verdict.md,
 results/band_daily.csv, results/fig_may2024.png and results/fig_g2_days.png.

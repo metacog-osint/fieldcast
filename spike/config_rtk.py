@@ -1,4 +1,5 @@
-"""Fixed pairs and days for the RTK test. Pre-registered in README.md (section 2) on 29 Oct 2026; do not edit."""
+"""Fixed pairs and days for the RTK test. The project's notes record these as set on 29 Oct 2026, before scoring;
+no public timestamp shows it. Do not edit."""
 
 PAIRS = [  # (name, base, rover, region)
     ("hallock-donaldson", "mnhk", "mndn", "valley"),

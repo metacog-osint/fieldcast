@@ -1,4 +1,4 @@
-"""Score SWPC's day-one storm probabilities against valley ROTI (part 3, pre-registered in README.md).
+"""Score SWPC's day-one storm probabilities against valley ROTI (part 3 of the tests; settings in config_skill.py).
 
 Writes results/skill/days.csv (one row per day) and results/skill/verdict.md.
 

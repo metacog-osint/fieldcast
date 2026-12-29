@@ -25,8 +25,8 @@ METHOD = {
     "nanu": (
         "GPS satellite outage notices (NANUs) issued by the US Coast Guard Navigation Center, read from CelesTrak's "
         "archive. A later notice that references an earlier one closes, moves or extends it; an outage notice that "
-        "nothing later references is still in force. One satellite out of about 31 rarely matters on its own to an RTK "
-        "receiver tracking several constellations, so this lane is context for the RTK outlook, not a driver of it."
+        "nothing later references is still in force. One satellite out of about 31 rarely matters on its own to a receiver "
+        "that steers by RTK (corrected GPS, accurate to a few centimetres) and tracks several constellations."
     ),
     "drap": (
         "NOAA SWPC's D-Region Absorption Predictions: the highest radio frequency that loses at least 1 dB crossing "
@@ -61,7 +61,7 @@ def run(now: dt.datetime | None = None) -> dict:
         json.dump(doc, fh, indent=1)
     with open(os.path.join(HERE, "page.html"), encoding="utf-8") as fh:
         page = fh.read()
-    for name in ("tic-time.js", "tic-time.css"):
+    for name in ("tic-time.js", "tic-time.css", "freshness.js"):
         shutil.copyfile(os.path.join(HERE, "static", name), os.path.join(OUT, name))
     data = json.dumps(doc).replace("</", "<\\/")
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as fh:
