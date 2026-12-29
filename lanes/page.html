@@ -70,6 +70,7 @@ function render() {
   if (!n) box.append(h("p", { class: "stale", text: "No NANU data yet." }));
   else {
     if (n.stale) box.append(h("p", { class: "stale", text: "Last good copy from " + t(n.fetched_at) + "; the latest fetch failed." }));
+    if (n.missing_index) box.append(h("p", { class: "stale", text: "CelesTrak has not opened its list of " + n.missing_index + " notices yet, so this shows the notices of " + (n.missing_index - 1) + " only." }));
     box.append(h("h3", { text: "In force now" }), table(n.active, "No GPS satellite is under an outage notice."));
     box.append(h("h3", { text: "Scheduled" }), table(n.scheduled, "No outages scheduled."));
     box.append(h("h3", { text: "Ended in the last 7 days" }), table(n.recent, "None."));

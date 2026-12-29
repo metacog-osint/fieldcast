@@ -9,13 +9,18 @@ The lane turns the messages into outages: active now, scheduled, and ended in th
 
 Rules, from the NANU types CelesTrak documents (celestrak.org/GPS/NANU/description.php):
 - A message whose REFERENCE NANU names an earlier message supersedes it (FCSTSUMM, FCSTCANC, FCSTRESCD,
-  FCSTEXTD and UNUSABLE all reference the message they close, move or extend).
+  FCSTEXTD, UNUSABLE and DECOM all reference the message they close, move or extend).
 - Open outage types: FCSTDV, FCSTMX, FCSTUUFN, FCSTRESCD, FCSTEXTD (scheduled) and UNUSUFN (unscheduled). One
   that no later message supersedes is still in force.
 - Closed outage types, with exact times: FCSTSUMM, UNUSABLE, UNUNOREF.
 - FCSTCANC cancels its reference and is not an outage itself.
-- DECOM removes a satellite from the constellation; it closes that satellite's open outages.
+- DECOM removes a satellite from the constellation; it closes every outage of that satellite that began before it.
+  A satellite can return to service and be decommissioned again, so each DECOM counts and not only the first.
 - Other notices (GENERAL, LEAPSEC, LAUNCH, USABINIT, DECOM) are listed as notices.
+
+The lane reads the index of this year and of last year. CelesTrak may not have made a new year's index in the first
+weeks of January, so a 404 for it is accepted until 31 January and named in the output. Any other failure of either
+index stops the lane, and the page then keeps its last good copy: a missing index could hide an open outage.
 
 Stdlib only. Times are stored as UTC ISO 8601 strings ending in Z.
 """
@@ -26,6 +31,7 @@ import html
 import os
 import re
 import time
+import urllib.error
 import urllib.request
 
 BASE = "https://celestrak.org/GPS/NANU/"
@@ -33,8 +39,8 @@ UA = "tic-fieldcast/0.1 (research; +https://theintelligence.company)"
 OPEN_TYPES = {"FCSTDV", "FCSTMX", "FCSTUUFN", "FCSTRESCD", "FCSTEXTD", "UNUSUFN"}
 CLOSED_TYPES = {"FCSTSUMM", "UNUSABLE", "UNUNOREF"}
 NOTICE_TYPES = {"GENERAL", "LEAPSEC", "LAUNCH", "USABINIT", "DECOM"}
-# Only these types close, move or extend the message they reference (FC-E3); a GENERAL notice that names an outage doesn't.
-SUPERSEDING_TYPES = {"FCSTSUMM", "FCSTCANC", "FCSTRESCD", "FCSTEXTD", "UNUSABLE"}
+# Only these types close, move or extend the message they reference; a GENERAL notice that names an outage doesn't.
+SUPERSEDING_TYPES = {"FCSTSUMM", "FCSTCANC", "FCSTRESCD", "FCSTEXTD", "UNUSABLE", "DECOM"}
 RECENT_DAYS = 7
 NOTICE_DAYS = 30
 
@@ -142,12 +148,12 @@ def classify(messages: list[dict], now: dt.datetime) -> dict:
     for m in messages:
         if m.get("reference") and m["reference"] in by_num and m["type"] in SUPERSEDING_TYPES:
             superseded[m["reference"]] = m["number"]
-    decom: dict[str, dt.datetime] = {}
+    decom: dict[str, list[dt.datetime]] = {}
     for m in messages:
         if m["type"] == "DECOM" and m.get("svn"):
             when = _t(m.get("start")) or _t(m.get("issued"))
             if when:
-                decom[m["svn"]] = min(when, decom.get(m["svn"], when))
+                decom.setdefault(m["svn"], []).append(when)
 
     active, scheduled, recent, notices = [], [], [], []
     for m in sorted(messages, key=lambda x: x.get("number") or ""):
@@ -156,8 +162,8 @@ def classify(messages: list[dict], now: dt.datetime) -> dict:
         row["meaning"] = TYPE_TEXT.get(typ, typ)
         row["until_further_notice"] = stop is None
         if typ in OPEN_TYPES and m["number"] not in superseded:
-            if m.get("svn") in decom and start and decom[m["svn"]] >= start:
-                continue  # satellite removed from the constellation; outage closed by DECOM
+            if start and any(when >= start for when in decom.get(m.get("svn"), [])):
+                continue  # satellite removed from the constellation after the outage began; closed by DECOM
             if start and start > now:
                 scheduled.append(row)
             elif stop is None or stop > now:
@@ -184,14 +190,17 @@ def _get(url: str) -> str:
 def collect(now: dt.datetime, cache_dir: str, fetch=_get, pause: float = 0.3) -> dict:
     """Read this year's and last year's indexes, fetch each message once (messages never change; cached on disk)."""
     os.makedirs(cache_dir, exist_ok=True)
-    rows = []
-    for year in (now.year - 1, now.year):
-        try:
-            rows += parse_index(fetch(f"{BASE}{year}/"))
-        except Exception as e:  # a new year's index may not exist yet in early January
-            if year == now.year:
-                raise
-            print(f"nanu: no index for {year}: {e}")
+    rows = parse_index(fetch(f"{BASE}{now.year - 1}/"))
+    if not rows:
+        raise ValueError(f"the {now.year - 1} index holds no notices")
+    missing_index = None
+    try:
+        rows += parse_index(fetch(f"{BASE}{now.year}/"))
+    except urllib.error.HTTPError as e:
+        if e.code != 404 or now.month != 1:
+            raise
+        missing_index = now.year
+        print(f"nanu: CelesTrak has no index for {now.year} yet; reading {now.year - 1} only")
     messages = []
     for r in rows:
         if r["bad"] or not r["url"]:
@@ -221,6 +230,8 @@ def collect(now: dt.datetime, cache_dir: str, fetch=_get, pause: float = 0.3) ->
         "fetched_at": iso(now),
         "messages_read": len(messages),
         "latest_nanu": latest,
+        "covers_from": f"{now.year - 1}-01-01",
+        "missing_index": missing_index,
         **out,
         "source": {
             "publisher": "US Coast Guard Navigation Center (NAVCEN), for the GPS Master Control Station",
