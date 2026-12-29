@@ -8,6 +8,7 @@ import os
 import sys
 import tempfile
 import unittest
+import urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -16,6 +17,10 @@ import nanu  # noqa: E402
 
 FIX = os.path.join(HERE, "fixtures")
 UTC = dt.timezone.utc
+
+
+LAST_YEAR = '<tr><td>2025999</td><td><a href="/GPS/NANU/2025/nanu.2025999.txt">x</a></td><td>GENERAL</td></tr>'
+NEXT_YEAR = LAST_YEAR.replace("2025", "2027")
 
 
 def read(name):
@@ -96,6 +101,23 @@ class NanuClassify(unittest.TestCase):
         self.assertEqual(len(nanu.classify([ufn], now)["active"]), 1)
         self.assertEqual(nanu.classify([ufn, dec], now)["active"], [])
 
+    def test_second_decommissioning_closes_a_later_outage(self):
+        # SVN 51 left the constellation on 4 Aug 2025 (2025056), came back, was forecast out from 8 Jan 2026
+        # (2026005) and was decommissioned again that day (2026006, which references 2026005).
+        three = [nanu.parse_message(read(f"nanu.{n}.txt")) for n in ("2025056", "2026005", "2026006")]
+        now = dt.datetime(2026, 12, 28, tzinfo=UTC)
+        self.assertEqual(nanu.classify(three, now)["active"], [])
+        # Each of the two rules is enough on its own: by satellite and date, and by reference.
+        no_ref = [{**m, "reference": None} for m in three]
+        self.assertEqual(nanu.classify(no_ref, now)["active"], [])
+        no_svn = [{**m, "svn": None} if m["type"] == "DECOM" else m for m in three]
+        self.assertEqual(nanu.classify(no_svn, now)["active"], [])
+
+    def test_an_earlier_decommissioning_does_not_close_a_later_outage(self):
+        two = [nanu.parse_message(read(f"nanu.{n}.txt")) for n in ("2025056", "2026005")]
+        out = nanu.classify(two, dt.datetime(2026, 1, 8, 17, tzinfo=UTC))
+        self.assertEqual([r["number"] for r in out["active"]], ["2026005"])
+
     def test_general_notice_does_not_close_an_outage(self):
         base = {"svn": "50", "prn": "5", "issued": "2026-12-01T00:00:00Z", "subject": "x"}
         ufn = {**base, "number": "2026300", "type": "UNUSUFN", "reference": None, "start": "2026-11-01T00:00:00Z", "stop": None}
@@ -111,26 +133,57 @@ class NanuClassify(unittest.TestCase):
         self.assertIsNone(nanu._safe_url("https://evil.example/x"))
 
     def test_collect_offline(self):
-        pages = {"https://celestrak.org/GPS/NANU/2026/": read("index2026.html")}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = nanu.collect(dt.datetime(2026, 12, 6, 7, tzinfo=UTC), tmp, fetch=self.site({2025: LAST_YEAR}), pause=0)
+            self.assertEqual(out["messages_read"], 107)
+            self.assertEqual(out["latest_nanu"], "2026106")
+            self.assertEqual(len(os.listdir(tmp)), 107)
+            self.assertTrue(out["recent"][0]["url"].endswith("nanu.2026106.txt"))
+            self.assertIsNone(out["missing_index"])
+            self.assertEqual(out["covers_from"], "2025-01-01")
+
+    @staticmethod
+    def site(years=None):
+        """A fetch that serves the saved 2026 index, the given pages or errors by year, and 404 for other years."""
+        pages = {2026: read("index2026.html"), **(years or {})}
 
         def fetch(url):
-            if url in pages:
-                return pages[url]
-            if url.endswith("/2025/"):
-                raise OSError("offline")
+            tail = url.rstrip("/").rsplit("/", 1)[1]
+            if tail.isdigit():
+                page = pages.get(int(tail), urllib.error.HTTPError(url, 404, "Not Found", None, None))
+                if isinstance(page, Exception):
+                    raise page
+                return page
             name = url.rsplit("/", 1)[1]
             p = os.path.join(FIX, name)
             if os.path.exists(p):
                 return read(name)
             num = name.split(".")[1]
             return f"NOTICE ADVISORY TO NAVSTAR USERS (NANU) {num}\nSUBJ: filler\n1.     NANU TYPE: GENERAL\n"
+        return fetch
 
+    def test_new_year_without_an_index(self):
+        # CelesTrak returned 404 for the 2027 index on 29 Dec 2026.
         with tempfile.TemporaryDirectory() as tmp:
-            out = nanu.collect(dt.datetime(2026, 12, 6, 7, tzinfo=UTC), tmp, fetch=fetch, pause=0)
-            self.assertEqual(out["messages_read"], 106)
-            self.assertEqual(out["latest_nanu"], "2026106")
-            self.assertEqual(len(os.listdir(tmp)), 106)
-            self.assertTrue(out["recent"][0]["url"].endswith("nanu.2026106.txt"))
+            out = nanu.collect(dt.datetime(2027, 1, 1, 0, 10, tzinfo=UTC), tmp, fetch=self.site(), pause=0)
+        self.assertEqual(out["messages_read"], 106)
+        self.assertEqual(out["latest_nanu"], "2026106")
+        self.assertEqual(out["missing_index"], 2027)
+        self.assertEqual([r["number"] for r in out["active"]], ["2026053"])  # still open on these fixtures
+
+    def test_other_index_failures_stop_the_lane(self):
+        jan, feb = dt.datetime(2027, 1, 5, tzinfo=UTC), dt.datetime(2027, 2, 1, tzinfo=UTC)
+        err = lambda code: urllib.error.HTTPError("x", code, "error", None, None)  # noqa: E731
+        cases = [
+            (jan, {2027: err(503)}), (jan, {2027: OSError("offline")}),   # the new year's index, not a 404
+            (jan, {2026: OSError("offline"), 2027: NEXT_YEAR}),           # last year's index: an open outage could hide
+            (jan, {2026: err(404)}), (jan, {2026: "<html></html>", 2027: NEXT_YEAR}),
+            (feb, {}),                                                    # a 404 after January means the address moved
+        ]
+        for now, years in cases:
+            with self.subTest(now=now, years=list(years)), tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaises((OSError, ValueError)):
+                    nanu.collect(now, tmp, fetch=self.site(years), pause=0)
 
 
 class Drap(unittest.TestCase):
