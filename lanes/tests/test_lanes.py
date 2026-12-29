@@ -4,7 +4,10 @@ Run from the fieldcast folder:  python -m unittest discover -s lanes/tests
 """
 import datetime as dt
 import glob
+import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -231,6 +234,53 @@ class Drap(unittest.TestCase):
         txt = read("drap_global_frequencies.txt").replace(" 89 |  0.0  0.0", " 89 |  0.0", 1)
         with self.assertRaises(ValueError):
             drap.parse(txt)
+
+
+NODE = shutil.which("node")
+
+
+@unittest.skipUnless(NODE or os.environ.get("CI"), "Node is not installed")
+class PageClock(unittest.TestCase):
+    """The page's own checks against the viewer's clock (lanes/static/freshness.js), run in Node."""
+
+    def js(self, expression):
+        path = os.path.join(os.path.dirname(HERE), "static", "freshness.js")
+        code = f"require({json.dumps(path)}); const T = s => Date.parse(s); console.log(JSON.stringify({expression}))"
+        return json.loads(subprocess.run([NODE, "-e", code], capture_output=True, text=True, check=True).stdout)
+
+    def test_age_and_stale_limit(self):
+        built = '"2026-12-29T11:55:00Z"'
+        self.assertEqual(self.js(f'Freshness.age({built}, T("2026-12-29T13:25:00Z"))'), 90)
+        self.assertEqual(self.js("Freshness.STALE_MINUTES"), 90)
+        self.assertEqual(self.js(f'Freshness.oldest(["2026-12-29T13:00:00Z", {built}], T("2026-12-29T19:55:00Z"))'), 480)
+        self.assertTrue(self.js(f'Freshness.oldest([{built}, null], T("2026-12-29T12:00:00Z")) > Freshness.STALE_MINUTES'))
+        self.assertEqual(self.js("[95, 480, 4320].map(Freshness.ageText)"), ["95 minutes", "8 hours", "3 days"])
+
+    def test_outages_move_as_time_passes(self):
+        lane = json.dumps({
+            "active": [{"number": "1", "start": "2026-01-01T00:00:00Z", "stop": None}],
+            "scheduled": [{"number": "2", "start": "2026-12-30T10:00:00Z", "stop": "2026-12-30T22:00:00Z"}],
+            "recent": [{"number": "3", "stop": "2026-12-24T00:00:00Z"}]})
+        show = "(g => ['active', 'scheduled', 'recent'].map(k => g[k].map(r => r.number).join()))"
+        at = lambda when: self.js(f'{show}(Freshness.regroup({lane}, T("{when}")))')  # noqa: E731
+        self.assertEqual(at("2026-12-30T09:00:00Z"), ["1", "2", "3"])
+        self.assertEqual(at("2026-12-30T10:00:00Z"), ["1,2", "", "3"])
+        self.assertEqual(at("2026-12-31T12:00:00Z"), ["1", "", "2"])  # 3 ended more than 7 days ago
+
+    def test_plain_words_for_raw_status(self):
+        self.assertEqual(self.js('Freshness.plain("NO NEW X-RAY FLUX FOR 2 MINUTES")'),
+                         "NOAA had received no new X-ray measurement for 2 minutes (NO NEW X-RAY FLUX FOR 2 MINUTES)")
+        self.assertEqual(self.js('Freshness.plain("Normal X-ray Background")'), "Normal X-ray Background")
+
+    def test_hf_band_starts_at_3_mhz(self):
+        self.assertEqual(self.js("[0, 1.4, 3, 3.1, 25].map(Freshness.reachesHF)"), [False, False, False, True, True])
+
+    def test_page_uses_the_checks(self):
+        with open(os.path.join(os.path.dirname(HERE), "page.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn('src="freshness.js"', page)
+        self.assertIn("Freshness.oldest([DATA.built_at, n.fetched_at], now)", page)
+        self.assertIn("Freshness.oldest([DATA.built_at, d.valid_at], now)", page)
 
 
 if __name__ == "__main__":

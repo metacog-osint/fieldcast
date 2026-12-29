@@ -45,13 +45,13 @@ RECENT_DAYS = 7
 NOTICE_DAYS = 30
 
 TYPE_TEXT = {
-    "FCSTDV": "scheduled orbit adjustment (delta-V)",
-    "FCSTMX": "scheduled maintenance",
-    "FCSTUUFN": "scheduled, until further notice",
-    "FCSTRESCD": "scheduled outage, rescheduled",
-    "FCSTEXTD": "scheduled outage, extended until further notice",
+    "FCSTDV": "planned orbit adjustment (delta-V)",
+    "FCSTMX": "planned maintenance",
+    "FCSTUUFN": "planned outage, until further notice",
+    "FCSTRESCD": "planned outage, rescheduled",
+    "FCSTEXTD": "planned outage, extended until further notice",
     "UNUSUFN": "unscheduled, until further notice",
-    "FCSTSUMM": "scheduled outage, final times",
+    "FCSTSUMM": "planned outage, final times",
     "UNUSABLE": "unscheduled outage, final times",
     "UNUNOREF": "unscheduled outage, resolved before notice",
 }
@@ -169,7 +169,7 @@ def classify(messages: list[dict], now: dt.datetime) -> dict:
             elif stop is None or stop > now:
                 active.append(row)
             elif stop and now - stop <= dt.timedelta(days=RECENT_DAYS):
-                row["note"] = "ended as scheduled; no final-times message yet"
+                row["note"] = "ended as planned; no final-times message yet"
                 recent.append(row)
         elif typ in CLOSED_TYPES and stop and dt.timedelta(0) <= now - stop <= dt.timedelta(days=RECENT_DAYS):
             recent.append(row)

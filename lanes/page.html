@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FieldCast: GPS outage notices and HF absorption</title>
+<meta name="description" content="GPS satellites that are out of service, and how much HF radio signal the ionosphere is absorbing, for farmers who steer by GPS and for HF radio users.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231e6b3a'/%3E%3Cpath d='M3 12c2-5 8-5 10 0M5.5 12c1-2.5 4-2.5 5 0' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Ccircle cx='8' cy='5' r='1.8' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="tic-time.css">
 <style>
   :root { --fg:#1b1f23; --muted:#5a6470; --line:#d8dde3; --bg:#fbfcfd; --warn:#8a4b00; --ok:#1e6b3a; }
@@ -17,6 +19,12 @@
   th { font-size: 13px; color: var(--muted); font-weight: 600; }
   .big { font-size: 28px; font-weight: 700; } .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fff; }
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .lead { font-size: 17px; margin: 8px 0; }
+  @media (max-width: 560px) {
+    thead { display: none; } table, tbody, tr, td { display: block; }
+    tr { border: 1px solid var(--line); border-radius: 8px; background: #fff; margin: 8px 0; padding: 6px 10px; }
+    td { border: 0; padding: 2px 0; } td::before { content: attr(data-label) ": "; color: var(--muted); }
+  }
   .method { font-size: 13px; color: var(--muted); } a { color: #0b5cad; }
 </style>
 </head>
@@ -26,6 +34,8 @@
   <h1>FieldCast: GPS outage notices and HF absorption</h1>
   <div id="time-settings"></div>
 </header>
+<p class="lead">FieldCast is for farmers who steer by GPS and for people who use HF radio. It lists the GPS satellites that are out of service, and it shows how much HF radio signal the upper atmosphere is absorbing.</p>
+<p class="lead" id="today"></p>
 <p class="muted">Built <time id="built" data-tic="datetime"></time>. Times shown in <span id="zone"></span>; change with the Time button.</p>
 
 <h2>GPS satellite outages (NANUs)</h2>
@@ -35,6 +45,7 @@
 <div id="drap"></div>
 </main>
 <script src="tic-time.js"></script>
+<script src="freshness.js"></script>
 <script>
 "use strict";
 var DATA = /*LANES_JSON*/null;
@@ -47,63 +58,87 @@ function h(tag, attrs, kids) {
 function t(iso) { return iso ? TicTime.format(iso, { year: true }) : "until further notice"; }
 function sat(r) { return "PRN " + (r.prn || "?") + (r.svn ? " (SVN " + r.svn + ")" : ""); }
 function link(r) { return r.url && r.url.indexOf("https://celestrak.org/") === 0 ? h("a", { href: r.url, text: r.number }) : r.number; }
+function web(url, text) { return h("a", { href: url, text: text || url }); }
+var COLUMNS = ["Satellite", "Kind", "From", "To", "NANU"];
 function table(rows, empty) {
   if (!rows || !rows.length) return h("p", { class: "muted", text: empty });
   var tb = h("tbody");
   rows.forEach(function (r) {
-    tb.append(h("tr", {}, [h("td", {}, [sat(r)]), h("td", {}, [r.meaning + (r.note ? "; " + r.note : "")]),
-      h("td", {}, [t(r.start)]), h("td", {}, [t(r.stop)]), h("td", {}, [link(r)])]));
+    var cells = [sat(r), r.meaning + (r.note ? "; " + r.note : ""), r.start ? t(r.start) : "not stated", t(r.stop), link(r)];
+    tb.append(h("tr", {}, cells.map(function (c, i) { return h("td", { "data-label": COLUMNS[i] }, [c]); })));
   });
-  return h("table", {}, [h("thead", {}, [h("tr", {}, ["Satellite", "Kind", "From", "To", "NANU"].map(function (x) { return h("th", { text: x }); }))]), tb]);
+  return h("table", {}, [h("thead", {}, [h("tr", {}, COLUMNS.map(function (x) { return h("th", { text: x }); }))]), tb]);
 }
-function source(s, extra) {
+function source(s, label, url) {
   var p = h("p", { class: "method" }, ["Source: " + s.publisher + (s.via ? ", via " + s.via : "") + ". " + s.licence + ". "]);
-  p.append(h("a", { href: s.url, text: s.url }));
-  if (extra) p.append(" " + extra);
+  p.append(web(s.url), " " + label + ": ", web(url), ".");
   return p;
+}
+function today(n, d, groups) {
+  var said = [];
+  if (n) {
+    var k = Freshness.satellites(groups.active);
+    said.push("By the notices read at " + t(n.fetched_at) + ", " +
+      (k === 0 ? "no GPS satellite is" : k === 1 ? "one GPS satellite is" : k + " GPS satellites are") + " out of service.");
+  }
+  if (d) {
+    said.push("At " + t(d.valid_at) + ", NOAA's model showed " + (Freshness.reachesHF(d.valley.haf_mhz)
+      ? "HF radio below " + d.valley.haf_mhz.toFixed(1) + " MHz losing at least a fifth of its power (1 dB) in the area this page covers."
+      : "no HF frequency losing as much as a fifth of its power (1 dB) in the area this page covers."));
+  }
+  return said.join(" ");
 }
 function render() {
   document.getElementById("built").textContent = TicTime.format(DATA.built_at, { year: true });
   document.getElementById("zone").textContent = TicTime.zoneLabel();
-  var n = DATA.lanes.nanu, d = DATA.lanes.drap, box;
+  var n = DATA.lanes.nanu, d = DATA.lanes.drap, box, now = Date.now(), old;
+  var groups = n ? Freshness.regroup(n, now) : null;
+  document.getElementById("today").textContent = today(n, d, groups);
   box = document.getElementById("nanu"); box.textContent = "";
   if (!n) box.append(h("p", { class: "stale", text: "No NANU data yet." }));
   else {
-    if (n.stale) box.append(h("p", { class: "stale", text: "Last good copy from " + t(n.fetched_at) + "; the latest fetch failed." }));
+    old = Freshness.oldest([DATA.built_at, n.fetched_at], now);
+    if (n.stale || old > Freshness.STALE_MINUTES) box.append(h("p", { class: "stale" }, ["Stale: these notices were read " +
+      Freshness.ageText(old) + " ago, so a newer notice may be missing. " + (n.stale ? "The latest fetch failed. " : ""), web(n.source.url, "CelesTrak has the current list"), "."]));
     if (n.missing_index) box.append(h("p", { class: "stale", text: "CelesTrak has not opened its list of " + n.missing_index + " notices yet, so this shows the notices of " + (n.missing_index - 1) + " only." }));
-    box.append(h("h3", { text: "In force now" }), table(n.active, "No GPS satellite is under an outage notice."));
-    box.append(h("h3", { text: "Scheduled" }), table(n.scheduled, "No outages scheduled."));
-    box.append(h("h3", { text: "Ended in the last 7 days" }), table(n.recent, "None."));
+    box.append(h("h3", { text: "In force now" }), table(groups.active, "No GPS satellite is under an outage notice." +
+      (n.covers_from ? " This covers the notices issued since 1 January " + n.covers_from.slice(0, 4) + "." : "")));
+    box.append(h("h3", { text: "Scheduled" }), table(groups.scheduled, "No outages scheduled."));
+    box.append(h("h3", { text: "Ended in the last 7 days" }), table(groups.recent, "None."));
     if (n.notices && n.notices.length) {
       box.append(h("h3", { text: "Notices, last 30 days" }));
       n.notices.forEach(function (r) { box.append(h("p", {}, [link(r), " " + r.type + ", " + t(r.issued) + ": " + (r.text || r.subject || "")])); });
     }
     box.append(h("p", { class: "method", text: "Read " + n.messages_read + " notices; latest " + n.latest_nanu + ", checked " + t(n.fetched_at) + ". " + n.method }));
-    box.append(source(n.source, "Issuer: " + n.source.origin_url));
+    box.append(source(n.source, "Issuer", n.source.origin_url));
   }
   box = document.getElementById("drap"); box.textContent = "";
   if (!d) box.append(h("p", { class: "stale", text: "No D-RAP data yet." }));
   else {
-    if (d.stale) box.append(h("p", { class: "stale", text: "Stale: SWPC's grid is valid at " + t(d.valid_at) + (d.error ? "; the latest fetch failed." : ".") }));
+    old = Freshness.oldest([DATA.built_at, d.valid_at], now);
+    if (d.stale || old > Freshness.STALE_MINUTES) box.append(h("p", { class: "stale" }, ["Stale: this reading is " + Freshness.ageText(old) +
+      " old, and NOAA updates it every few minutes. " + (d.error ? "The latest fetch failed. " : ""), web(d.source.about_url, "NOAA has the current map"), "."]));
     var v = d.valley.haf_mhz, g = d.global_max;
     box.append(h("div", { class: "row" }, [
       h("div", { class: "card" }, [h("div", { class: "muted", text: "Red River Valley" }), h("div", { class: "big", text: v.toFixed(1) + " MHz" }),
-        h("div", { text: v > 0 ? "HF below " + v.toFixed(1) + " MHz loses at least 1 dB here." : "No modelled HF absorption here at 1 dB." })]),
+        h("div", { text: Freshness.reachesHF(v) ? "HF below " + v.toFixed(1) + " MHz loses at least 1 dB here." : v > 0 ? "This is below the HF band (3 to 30 MHz), so no HF frequency loses 1 dB here." : "No modelled absorption here at 1 dB." })]),
       h("div", { class: "card" }, [h("div", { class: "muted", text: "Highest anywhere" }), h("div", { class: "big", text: g.haf_mhz.toFixed(1) + " MHz" }),
-        h("div", { text: g.haf_mhz > 0 ? "centred near " + Math.abs(g.lat) + (g.lat >= 0 ? "N " : "S ") + Math.abs(g.lon) + (g.lon >= 0 ? "E" : "W") + "; " + Math.round(d.global_share_affected * 100) + "% of the grid affected" : "No absorption at 1 dB anywhere." })])
+        h("div", { text: g.haf_mhz > 0 ? "Centred near " + Math.abs(g.lat) + (g.lat >= 0 ? "N " : "S ") + Math.abs(g.lon) + (g.lon >= 0 ? "E" : "W") + ". Some absorption in " + Math.round(d.global_share_affected * 100) + "% of the grid cells." : "No absorption at 1 dB anywhere." })])
     ]));
+    box.append(h("p", { class: "muted", text: "On a normal day about half of the grid cells show some absorption, because sunlight always causes a little absorption at low frequencies." }));
     var msgs = [["X-ray", d.xray_message, d.xray_warning], ["Proton", d.proton_message, d.proton_warning]];
     var ul = h("ul");
-    msgs.forEach(function (m) { ul.append(h("li", { text: m[0] + ": " + (m[1] || "no message") + (m[2] ? " (" + m[2] + ")" : "") })); });
-    ul.append(h("li", { text: "Estimated recovery: " + (d.recovery || "not given") }));
+    msgs.forEach(function (m) { ul.append(h("li", { text: m[0] + ": " + (Freshness.plain(m[1]) || "no message") + (m[2] ? "; " + Freshness.plain(m[2]) : "") })); });
+    ul.append(h("li", { text: "Estimated recovery: " + (!d.recovery || /^no estimate$/i.test(d.recovery) ? "NOAA gives no estimate" : d.recovery) }));
     box.append(h("p", {}, ["SWPC's status, valid " + t(d.valid_at) + ":"]), ul);
     box.append(h("p", { class: "method", text: d.method }));
-    box.append(source(d.source, "About the product: " + d.source.about_url));
+    box.append(source(d.source, "About the product", d.source.about_url));
   }
 }
 TicTime.mountSettings(document.getElementById("time-settings"));
 TicTime.onChange(render);
 render();
+setInterval(render, 300000);
 </script>
 </body>
 </html>
